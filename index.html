@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#172b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mapa da Minha Vida">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa da Minha Vida</title>
+<style>
+:root{--navy:#172b3a;--gold:#b8944d;--cream:#f7f4ed;--ink:#24313a;--muted:#66737b;--line:#d9d5ca;--rust:#a85d43}
+*{box-sizing:border-box}body{margin:0;background:#eef0ef;color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:var(--navy);color:white;padding:28px 22px 24px;text-align:center}header .eyebrow{color:#e3c98f;letter-spacing:.18em;font-size:11px;font-weight:700}h1{font-family:Georgia,serif;font-size:34px;font-weight:500;margin:7px 0 4px}header p{margin:0;color:#e7e9e8;font-size:14px}
+main{max-width:1050px;margin:24px auto;padding:0 16px 40px}.notice{background:#fff8e9;border-left:4px solid var(--gold);padding:12px 15px;border-radius:8px;margin-bottom:18px;font-size:13px;color:#574a31}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}.btn{border:0;border-radius:9px;padding:12px 17px;font-weight:700;cursor:pointer}.primary{background:var(--gold);color:#17212a}.secondary{background:white;color:var(--navy);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.section{background:white;border:1px solid #e1dfd8;border-radius:12px;padding:16px;box-shadow:0 2px 8px #1c2d3908}.section h2{font:600 17px Georgia,serif;color:var(--navy);margin:0 0 3px}.section .sub{font-size:11px;color:var(--muted);margin:0 0 12px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field.full{grid-column:1/-1}label{display:block;font-size:11px;font-weight:700;color:#59656c;margin-bottom:4px}input,textarea,select{width:100%;border:1px solid #d9dedf;border-radius:7px;padding:9px 10px;font:13px system-ui;background:#fcfcfb;color:var(--ink)}textarea{min-height:58px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #d8c18e;border-color:var(--gold)}.small{font-size:11px;color:var(--muted);margin-top:7px}
+footer{text-align:center;color:#778087;font-size:11px;padding:22px}
+#paper{display:none}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr}h1{font-size:29px}}
+@page{size:A4 landscape;margin:6mm}
+@media print{
+ body{background:white;color:#202b31;font-size:7pt}header,main,footer{display:none!important}#paper{display:block!important}
+ .paper-head{display:flex;justify-content:space-between;align-items:end;border-bottom:1.5pt solid #b8944d;padding:0 0 2mm;margin-bottom:2mm}.paper-head h1{font:bold 17pt Georgia,serif;color:#172b3a;margin:0}.paper-head p{font-size:7pt;color:#59656c;margin:1mm 0 0}.paper-head .stamp{text-align:right;font-size:6pt;color:#59656c}
+ .quickstrip{display:grid;grid-template-columns:1.6fr .65fr 1fr 1fr;gap:1.5mm;margin-bottom:2mm}.quick{border:0.6pt solid #d9d5ca;border-radius:1.5mm;padding:1.4mm 2mm;min-height:9mm}.quick b{display:block;color:#8c713c;font-size:5.5pt;text-transform:uppercase;letter-spacing:.04em}.quick span{display:block;font-size:8pt;font-weight:700;color:#172b3a;overflow-wrap:anywhere}
+ .print-label{font:bold 7pt Arial,sans-serif;color:#8c713c;letter-spacing:.07em;margin:2mm 0 1mm;text-transform:uppercase}
+ .paper-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5mm}.psection{border:0.45pt solid #d9d5ca;border-radius:1.5mm;padding:1.4mm;break-inside:avoid;min-height:8mm}.psection h2{font:bold 7.3pt Georgia,serif;color:#172b3a;border-bottom:.5pt solid #e6ddca;padding-bottom:.6mm;margin:0 0 .8mm}.pitem{margin:0 0 .45mm;line-height:1.06;overflow-wrap:anywhere}.pitem b{color:#59656c;font-size:5.2pt;text-transform:uppercase;letter-spacing:.02em}.pitem span{display:block;font-size:6.1pt;white-space:pre-wrap}.paper-foot{border-top:.5pt solid #d9d5ca;margin-top:1.5mm;padding-top:1mm;display:flex;justify-content:space-between;font-size:5.5pt;color:#68747a}.safety{background:#f8f3e8;border-left:1.5pt solid #b8944d;padding:1.2mm 2mm;font-size:5.7pt;margin-top:1.5mm}
+}
+
+
+/* Bloqueio local por PIN */
+#pinGate{position:fixed;inset:0;z-index:99999;background:#172b3a;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+#pinGate .pin-card{width:min(100%,390px);background:#fff;color:#24313a;border-radius:18px;padding:26px;box-shadow:0 18px 60px #0005}
+#pinGate h2{font:600 24px Georgia,serif;color:#172b3a;margin:0 0 8px}
+#pinGate p{font-size:13px;color:#66737b;line-height:1.5}
+#pinGate input{font-size:24px;letter-spacing:.35em;text-align:center;max-width:180px;margin:12px auto;display:block}
+#pinGate button{width:100%;margin-top:8px}
+#pinError{color:#a33;font-size:12px;min-height:18px}
+.pin-small{font-size:11px!important;color:#66737b!important}
+</style></head>
+<body>
+<header><div class="eyebrow">CUIDADO • MEMÓRIA • FAMÍLIA</div><h1>Mapa da Minha Vida</h1><p>Um guia de informações importantes para quem eu amo.</p></header>
+<main>
+<div class="notice"><b>Privacidade em primeiro lugar.</b> Este modelo funciona neste aparelho e não envia os dados para um servidor. Não escreva senhas, PINs, padrões de desbloqueio ou códigos de recuperação. Registre os links, logins e onde as credenciais estão guardadas. Os dados preenchidos ficam neste navegador/aparelho; não são enviados ao servidor pelo aplicativo.</div>
+<div class="toolbar"><button class="btn primary" onclick="makePDF()">Imprimir tudo / Salvar em PDF</button><button class="btn secondary" onclick="clearForm()">Limpar formulário</button></div>
+<div class="grid">
+<section class="section"><h2>01 · Quem sou eu</h2><p class="sub">Dados básicos para identificação.</p><div class="fields">
+<div class="field"><label>Nome completo</label><input data-label="Nome completo" placeholder=""></div><div class="field"><label>Data de nascimento</label><input data-label="Nascimento" placeholder=""></div><div class="field"><label>CPF (opcional)</label><input data-label="CPF" placeholder=""></div><div class="field"><label>Cidade / endereço</label><input data-label="Cidade / endereço" placeholder=""></div>
+</div></section>
+<section class="section"><h2>02 · Cinco pessoas para avisar</h2><p class="sub">Contatos prioritários para a família comunicar meu falecimento.</p><div class="fields">
+<div class="field full"><label>1 · Nome e celular</label><input data-label="Contato 1 · nome e celular"></div><div class="field full"><label>2 · Nome e celular</label><input data-label="Contato 2 · nome e celular"></div><div class="field full"><label>3 · Nome e celular</label><input data-label="Contato 3 · nome e celular"></div><div class="field full"><label>4 · Nome e celular</label><input data-label="Contato 4 · nome e celular"></div><div class="field full"><label>5 · Nome e celular</label><input data-label="Contato 5 · nome e celular"></div>
+</div></section>
+<section class="section"><h2>03 · ANABB</h2><p class="sub">Associação dos funcionários aposentados e pensionistas do Banco do Brasil.</p><div class="fields">
+<div class="field"><label>Número de associado / matrícula</label><input data-label="ANABB · matrícula"></div><div class="field"><label>Telefone / canal de atendimento</label><input data-label="ANABB · contato"></div><div class="field full"><label>Site / link de acesso</label><input type="url" data-label="ANABB · site" placeholder="https://"></div><div class="field"><label>Login / usuário</label><input data-label="ANABB · login" autocomplete="off"></div><div class="field"><label>Onde encontrar a senha</label><input data-label="ANABB · local da senha" placeholder="Gerenciador de senhas / envelope seguro"></div><div class="field full"><label>Benefício, auxílio ou orientação a solicitar</label><textarea data-label="ANABB · o que solicitar" placeholder="Ex.: consultar auxílio ou ajuda para despesas de funeral; confirmar documentos e prazo."></textarea></div>
+</div></section>
+<section class="section"><h2>04 · AFABB</h2><p class="sub">Associação de aposentados e pensionistas.</p><div class="fields">
+<div class="field"><label>Nome da AFABB / regional</label><input data-label="AFABB · regional"></div><div class="field"><label>Número de associado</label><input data-label="AFABB · matrícula"></div><div class="field full"><label>Site / link de acesso</label><input type="url" data-label="AFABB · site" placeholder="https://"></div><div class="field"><label>Login / usuário</label><input data-label="AFABB · login" autocomplete="off"></div><div class="field"><label>Onde encontrar a senha</label><input data-label="AFABB · local da senha" placeholder="Gerenciador de senhas / envelope seguro"></div><div class="field full"><label>Contato e providências a consultar</label><textarea data-label="AFABB · contato e providências" placeholder="Telefone, pessoa de referência, eventual auxílio e documentos necessários."></textarea></div>
+</div></section>
+<section class="section"><h2>05 · PREVI</h2><p class="sub">Previdência, benefícios e pensão.</p><div class="fields">
+<div class="field"><label>Matrícula / identificador</label><input data-label="PREVI · matrícula"></div><div class="field"><label>Plano</label><input data-label="PREVI · plano"></div><div class="field full"><label>Site / link de acesso</label><input type="url" data-label="PREVI · site" placeholder="https://"></div><div class="field"><label>Login / usuário</label><input data-label="PREVI · login" autocomplete="off"></div><div class="field"><label>Onde encontrar a senha</label><input data-label="PREVI · local da senha" placeholder="Gerenciador de senhas / envelope seguro"></div><div class="field full"><label>Contato e orientações para a família</label><textarea data-label="PREVI · orientações" placeholder="Como comunicar o falecimento, consultar pensão/pecúlio e quais documentos solicitar."></textarea></div>
+</div></section>
+<section class="section"><h2>06 · Documentos pessoais</h2><p class="sub">Informe onde estão guardados, não precisa anexá-los.</p><div class="fields">
+<div class="field"><label>RG, CPF e certidões</label><input data-label="Documentos pessoais"></div><div class="field"><label>Cartão do SUS / plano de saúde</label><input data-label="Saúde · documentos"></div><div class="field full"><label>Outros documentos e localização</label><textarea data-label="Outros documentos"></textarea></div>
+</div></section>
+<section class="section"><h2>07 · Bancos e recursos</h2><p class="sub">Indique instituições e onde localizar os dados de acesso, sem registrar senhas.</p><div class="fields">
+<div class="field"><label>Bancos / cooperativas</label><input data-label="Bancos"></div><div class="field"><label>Agência (sem senha)</label><input data-label="Agências"></div><div class="field full"><label>Sites dos bancos (um por linha)</label><textarea data-label="Bancos · sites" placeholder="Banco 1: https://...&#10;Banco 2: https://..."></textarea></div><div class="field full"><label>Logins / usuários (identifique o banco)</label><textarea data-label="Bancos · logins" placeholder="Banco — usuário ou e-mail de acesso"></textarea></div><div class="field full"><label>Onde encontrar as senhas bancárias</label><textarea data-label="Bancos · local das senhas" placeholder="Gerenciador seguro, contato de confiança ou instrução lacrada. Não escreva as senhas aqui."></textarea></div><div class="field full"><label>Onde estão os documentos e como localizar as contas</label><textarea data-label="Localização de dados bancários" placeholder="Ex.: pasta azul no armário; extratos no e-mail; gerente e telefone."></textarea></div>
+</div></section>
+<section class="section"><h2>08 · E-mail, fotos e redes sociais</h2><p class="sub">Acesso digital por meios seguros e autorizados.</p><div class="fields">
+<div class="field"><label>Gmail / conta Google (e-mail/login)</label><input data-label="Google · endereço" autocomplete="off"></div><div class="field"><label>Site Gmail / Google</label><input type="url" data-label="Google · site" placeholder="https://mail.google.com"></div><div class="field"><label>Google Fotos (link)</label><input type="url" data-label="Google Fotos · site" placeholder="https://photos.google.com"></div><div class="field"><label>Instagram (login)</label><input data-label="Instagram · login" autocomplete="off"></div><div class="field"><label>Instagram (site)</label><input type="url" data-label="Instagram · site" placeholder="https://www.instagram.com"></div><div class="field"><label>Facebook (login)</label><input data-label="Facebook · login" autocomplete="off"></div><div class="field"><label>Facebook (site)</label><input type="url" data-label="Facebook · site" placeholder="https://www.facebook.com"></div><div class="field full"><label>Onde encontrar as senhas e como pedir acesso de emergência</label><textarea data-label="Acesso digital seguro" placeholder="Nome do gerenciador de senhas, contato de confiança e instruções oficiais de recuperação. Não escreva senhas ou códigos aqui."></textarea></div><div class="field full"><label>Acesso ao celular — onde está guardada a instrução de desbloqueio</label><input data-label="Celular · instrução de desbloqueio" placeholder="Ex.: envelope lacrado guardado em local seguro / pessoa de confiança"></div><div class="field full"><label>Dica para lembrar o padrão de desbloqueio</label><input data-label="Celular · dica de desbloqueio" value="Um F maiúsculo sem o traço do meio" readonly><small class="hint">Esta é apenas uma dica de memória; o desenho e a sequência do padrão não estão registrados aqui.</small></div>
+</div></section>
+<section class="section"><h2>09 · Veículo</h2><p class="sub">Informações para localizar e regularizar o veículo.</p><div class="fields">
+<div class="field"><label>Marca / modelo / ano</label><input data-label="Veículo · modelo"></div><div class="field"><label>Placa</label><input data-label="Veículo · placa"></div><div class="field"><label>RENAVAM (opcional)</label><input data-label="Veículo · RENAVAM"></div><div class="field"><label>Onde estão CRLV e chave reserva</label><input data-label="Veículo · documentos e chaves"></div>
+</div></section>
+<section class="section"><h2>10 · Seguros e assistência</h2><p class="sub">Vida, funeral, residência, automóvel e outros.</p><div class="fields">
+<div class="field"><label>Seguradora / associação</label><input data-label="Seguro · empresa"></div><div class="field"><label>Apólice / certificado (referência)</label><input data-label="Seguro · referência"></div><div class="field full"><label>Contato, beneficiários e onde está a apólice</label><textarea data-label="Seguro · orientações"></textarea></div>
+</div></section>
+<section class="section"><h2>11 · Casa, contas e compromissos</h2><p class="sub">Imóvel, despesas recorrentes e obrigações.</p><div class="fields">
+<div class="field"><label>Imóvel / situação / documentos</label><input data-label="Imóvel"></div><div class="field"><label>Condomínio / aluguel / IPTU</label><input data-label="Casa · despesas"></div><div class="field full"><label>Empréstimos, financiamentos, assinaturas e contatos</label><textarea data-label="Compromissos financeiros"></textarea></div>
+</div></section>
+<section class="section"><h2>12 · Despedida, cremação e doação</h2><p class="sub">Registre suas vontades de forma clara para orientar a família.</p><div class="fields">
+<div class="field"><label>Minha vontade sobre a cremação</label><select data-label="Cremação"><option value="">Selecione</option><option selected>Sim. Quero ser cremado.</option><option>Não desejo ser cremado.</option><option>Quero conversar com minha família.</option></select></div>
+<div class="field"><label>Meu tipo sanguíneo</label><select data-label="Tipo sanguíneo"><option value="">Selecione / confirmar</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label>Minha vontade sobre doação de órgãos/tecidos</label><select data-label="Doação de órgãos e tecidos"><option value="">Ainda não registrei</option><option>Desejo ser doador(a); minha família está informada.</option><option>Não desejo ser doador(a).</option><option>Quero conversar com minha família.</option></select></div>
+<div class="field full"><label>Outras vontades sobre funeral, cerimônia ou doação de órgãos e tecidos</label><textarea data-label="Outras vontades sobre despedida"></textarea></div>
+<div class="field full"><label>Recado para meus filhos</label><textarea data-label="Recado para meus filhos" placeholder="Uma mensagem, um desejo ou algo importante que eu gostaria de deixar registrado."></textarea></div>
+</div><p class="small">Observação: tipo sanguíneo registrado: B negativo (B−). B− não é doador universal de hemácias; pode doar hemácias para pessoas B−, B+, AB− e AB+. A doação de órgãos e tecidos é uma manifestação diferente e deve seguir os procedimentos legais e médicos.</p></section>
+</div>
+<section class="section"><h2>13 · Bens e pessoas a quem desejo destinar</h2><p class="sub">Uma linha por bem ou objeto. Para itens de pequeno valor, registre sua vontade de doação. Para bens de maior valor, indique a pessoa de sua preferência, observadas as regras legais.</p><div class="fields">
+<div class="field full"><label>Síntese de bens e respectivos destinatários</label><textarea data-label="Bens e destinatários" style="min-height:150px" placeholder="Ex.:&#10;Relógio de pulso — filho(a) [nome]&#10;Veículo [modelo/placa] — filho(a) [nome]&#10;Coleção de discos — [nome]&#10;Câmera fotográfica — [nome]&#10;&#10;Pequeno valor: plantas, animais, eletrônicos, discos, livros, objetos de decoração e coisas do lar.&#10;Maior valor: imóveis, dinheiro, carros e outros bens — indique a pessoa a quem gostaria de destinar, com a ressalva de que a partilha deverá respeitar a lei e os direitos dos herdeiros."></textarea></div>
+<div class="field full"><label>Onde estão as orientações formais (testamento, escritura, inventário ou advogado)</label><input data-label="Orientações formais sobre destinação dos bens" placeholder="Local dos documentos, nome e contato do profissional, se houver"></div>
+</div><p class="small">RESSALVA SOBRE DOAÇÕES E DESTINAÇÃO: plantas, animais, eletrônicos, discos, livros, objetos de decoração e demais coisas do lar são, em geral, itens de pequeno valor que podem ser relacionados para doação às pessoas indicadas. Para imóveis, dinheiro, carros e outros bens de maior valor, você pode indicar a pessoa que gostaria de contemplar; essa indicação expressa sua vontade, mas a destinação efetiva deverá respeitar a legislação, a legítima dos herdeiros e os instrumentos formais aplicáveis. Esta relação não substitui testamento, escritura ou inventário.</p>
+<button class="btn secondary" type="button" onclick="downloadAssetsText()">Baixar arquivo de texto — bens e destinatários</button></section>
+<footer>Mapa da Minha Vida · Documento particular de orientação familiar · Mantenha-o atualizado e guardado em local seguro.</footer>
+</main>
+<div id="paper"><div class="paper-head"><div><h1>Mapa da Minha Vida</h1><p>Um guia rápido para meus filhos — informações essenciais do pai.</p></div><div class="stamp">DOCUMENTO PARTICULAR<br>Atualizado em: <span id="printDate"></span></div></div>
+<div class="quickstrip"><div class="quick"><b>Meu nome</b><span id="quickName">Preencher no formulário</span></div><div class="quick"><b>Tipo sanguíneo</b><span id="quickBlood">A preencher</span></div><div class="quick"><b>Minha vontade</b><span id="quickFarewell">Quero ser cremado</span></div><div class="quick"><b>Primeiro contato</b><span id="quickContact">Ver contatos abaixo</span></div></div>
+<div class="print-label">1 · Primeiro: quem sou, quem avisar e minhas vontades</div><div class="paper-grid" id="printPriority"></div><div class="print-label">2 · Direitos, benefícios e recursos</div><div class="paper-grid" id="printRights"></div><div class="print-label">3 · Documentos, patrimônio e vida digital</div><div class="paper-grid" id="printPractical"></div><div class="safety"><b>Segurança:</b> este mapa não contém senhas, PINs ou códigos. Credenciais devem permanecer em gerenciador seguro, com acesso de emergência configurado. A família deve confirmar diretamente com cada instituição os procedimentos, documentos, prazos e direitos aplicáveis.</div><div class="paper-foot"><span>Guardar em local conhecido pela família.</span><span>Em caso de dúvida, contatar diretamente as instituições.</span></div>
+<div class="assets-print-page">
+<div class="paper-head"><div><h1>Bens e pessoas indicadas</h1><p>Registro das vontades do pai sobre doações e destinação de bens.</p></div><div class="stamp">DOCUMENTO COMPLEMENTAR<br>Atualizado em: <span class="assetsPrintDate"></span></div></div>
+<div id="printAssetsText" class="assets-print-text"></div>
+<div class="safety"><b>Ressalva:</b> plantas, animais, eletrônicos, discos, livros, objetos de decoração e coisas do lar são itens que podem ser indicados para doação. Imóveis, dinheiro, carros e bens de maior valor podem ter uma pessoa indicada como destinatária da preferência do titular, mas a destinação efetiva deve respeitar a legislação sucessória e os direitos dos herdeiros. Este registro não substitui testamento, escritura ou inventário.</div>
+<div class="paper-foot"><span>Conferir a existência de testamento e documentos formais.</span><span>Consultar orientação jurídica quando necessário.</span></div>
+</div></div>
+<script>
+function makePDF(){
+ const sections=[...document.querySelectorAll('.section')];
+ const groups={priority:document.getElementById('printPriority'),rights:document.getElementById('printRights'),practical:document.getElementById('printPractical')};
+ Object.values(groups).forEach(g=>g.innerHTML='');
+ const order=['01 · Quem sou eu','02 · Cinco pessoas para avisar','12 · Despedida, cremação e doação','03 · ANABB','04 · AFABB','05 · PREVI','07 · Bancos e recursos','10 · Seguros e assistência','06 · Documentos pessoais','09 · Veículo','11 · Casa, contas e compromissos','08 · E-mail, fotos e redes sociais','13 · Bens e pessoas a quem desejo destinar'];
+ const ordered=[...sections].sort((a,b)=>order.indexOf(a.querySelector('h2').textContent)-order.indexOf(b.querySelector('h2').textContent));
+ function cardFor(sec){
+   const items=[...sec.querySelectorAll('[data-label]')].map(el=>({label:el.dataset.label,value:el.value.trim()})).filter(x=>x.value);
+   if(!items.length)return null;
+   const card=document.createElement('section');card.className='psection';
+   const h=document.createElement('h2');h.textContent=sec.querySelector('h2').textContent;card.appendChild(h);
+   items.forEach(item=>{const p=document.createElement('p');p.className='pitem';const b=document.createElement('b');b.textContent=item.label;const span=document.createElement('span');span.textContent=item.value;p.append(b,span);card.appendChild(p)});
+   return card;
+ }
+ ordered.forEach(sec=>{const title=sec.querySelector('h2').textContent;const card=cardFor(sec);if(!card)return;
+   if(title.startsWith('01')||title.startsWith('02')||title.startsWith('12'))groups.priority.appendChild(card);
+   else if(title.startsWith('03')||title.startsWith('04')||title.startsWith('05')||title.startsWith('07')||title.startsWith('10'))groups.rights.appendChild(card);
+   else groups.practical.appendChild(card);
+ });
+ const val=label=>document.querySelector('[data-label="'+label+'"]')?.value.trim()||'';
+ document.getElementById('quickName').textContent=val('Nome completo')||'Preencher no formulário';
+ document.getElementById('quickBlood').textContent=val('Tipo sanguíneo')||'A preencher';
+ document.getElementById('quickFarewell').textContent=val('Cremação')||'Quero ser cremado';
+ document.getElementById('quickContact').textContent=val('Contato 1 · nome e celular')||'Ver contatos abaixo';
+ document.getElementById('printDate').textContent=new Date().toLocaleDateString('pt-BR');
+ document.querySelectorAll('.assetsPrintDate').forEach(el=>el.textContent=new Date().toLocaleDateString('pt-BR'));
+ const assets=document.querySelector('[data-label="Bens e destinatários"]')?.value.trim()||'Nenhum bem ou destinatário foi registrado.';
+ const formal=document.querySelector('[data-label="Orientações formais sobre destinação dos bens"]')?.value.trim()||'Não informado.';
+ document.getElementById('printAssetsText').textContent='BENS E DESTINATÁRIOS\\n\\n'+assets+'\\n\\nLOCALIZAÇÃO DE ORIENTAÇÕES FORMAIS\\n'+formal;
+ window.print();
+}
+
+function downloadAssetsText(){
+ const nome=document.querySelector('[data-label="Nome completo"]')?.value.trim()||"Não informado";
+ const texto=document.querySelector('[data-label="Bens e destinatários"]')?.value.trim()||"Nenhum bem ou destinatário registrado ainda.";
+ const formal=document.querySelector('[data-label="Orientações formais sobre destinação dos bens"]')?.value.trim()||"Não informado.";
+ const conteudo="MAPA DA MINHA VIDA — SÍNTESE DE BENS E DESTINATÁRIOS\\n"+
+ "Titular: "+nome+"\\n"+
+ "Data de geração: "+new Date().toLocaleDateString("pt-BR")+"\\n\\n"+
+ "BENS E DESTINATÁRIOS (conforme intenção registrada pelo titular)\\n"+
+ texto+"\\n\\n"+
+ "LOCALIZAÇÃO DE ORIENTAÇÕES FORMAIS\\n"+formal+"\\n\\n"+
+ "RESSALVA: plantas, animais, eletrônicos, discos, livros, objetos de decoração e coisas do lar são itens que podem ser indicados para doação. Imóveis, dinheiro, carros e bens de maior valor podem ter uma pessoa indicada como destinatária da preferência do titular, mas a destinação efetiva deverá respeitar a legislação sucessória e os direitos dos herdeiros.\\n"+
+ "Este registro é orientativo e não substitui testamento, escritura ou inventário.\\n";
+ const blob=new Blob([conteudo],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");
+ a.href=url;a.download="sintese_bens_e_destinatarios.txt";a.click();URL.revokeObjectURL(url);
+}
+function clearForm(){if(confirm('Apagar todos os dados preenchidos neste formulário?'))document.querySelectorAll('[data-label]').forEach(el=>el.value='')}
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+
+
+<div id="pinGate">
+ <div class="pin-card">
+  <div style="text-align:center;font-size:34px;margin-bottom:8px">🔐</div>
+  <h2 id="pinTitle">Proteja seu Mapa da Minha Vida</h2>
+  <p id="pinDescription">Crie um PIN pessoal de 4 dígitos. Seus dados serão guardados somente neste aparelho, em formato criptografado.</p>
+  <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="PIN de quatro dígitos">
+  <input id="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Confirme o PIN" aria-label="Confirme o PIN" style="display:none">
+  <div id="pinError"></div>
+  <button class="btn primary" id="pinAction" type="button">Criar meu PIN</button>
+  <button class="btn secondary" id="pinReset" type="button" style="display:none">Apagar os dados locais e recomeçar</button>
+  <p class="pin-small">Atenção: se esquecer o PIN, não será possível recuperar os dados criptografados. Guarde-o em local seguro. Não use o mesmo PIN do banco.</p>
+ </div>
+</div>
+<script>
+(() => {
+ const DB_KEY="mapaMinhaVida.encrypted.v1";
+ const gate=document.getElementById("pinGate");
+ const input=document.getElementById("pinInput");
+ const confirm=document.getElementById("pinConfirm");
+ const action=document.getElementById("pinAction");
+ const reset=document.getElementById("pinReset");
+ const error=document.getElementById("pinError");
+ const title=document.getElementById("pinTitle");
+ const desc=document.getElementById("pinDescription");
+ let mode="setup", salt=null;
+ const fields=()=>[...document.querySelectorAll("[data-label]")];
+ const readForm=()=>fields().map(el=>({label:el.dataset.label,value:el.value}));
+ const writeForm=data=>{const all=fields();data.forEach((item,i)=>{const el=item.label?all.find(x=>x.dataset.label===item.label):all[item.i];if(el)el.value=item.value;});};
+ const enc=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+ const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ async function derive(pin,saltBytes){
+   const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);
+   return crypto.subtle.deriveKey({name:"PBKDF2",salt:saltBytes,iterations:310000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+ }
+ async function encryptData(pin,data,saltBytes){
+   const key=await derive(pin,saltBytes),iv=crypto.getRandomValues(new Uint8Array(12));
+   const plain=new TextEncoder().encode(JSON.stringify(data));
+   const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,plain);
+   return {salt:enc(saltBytes),iv:enc(iv),cipher:enc(cipher)};
+ }
+ async function decryptData(pin,record){
+   const saltBytes=dec(record.salt),key=await derive(pin,saltBytes);
+   const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:dec(record.iv)},key,dec(record.cipher));
+   return JSON.parse(new TextDecoder().decode(plain));
+ }
+ function show(){gate.style.display="flex";}
+ function hide(){gate.style.display="none";}
+ async function save(){
+   if(gate.style.display!=="none")return;
+   const record=JSON.parse(localStorage.getItem(DB_KEY)||"null");
+   if(!record||!window.__mapaPinKey)return;
+   const updated=await encryptData(window.__mapaPinKey,readForm(),dec(record.salt));
+   localStorage.setItem(DB_KEY,JSON.stringify(updated));
+ }
+ fields().forEach(el=>{
+   el.addEventListener("input",()=>save().catch(()=>{}));
+   el.addEventListener("change",()=>save().catch(()=>{}));
+ });
+ async function setup(){
+   const pin=input.value;
+   if(!/^\d{4}$/.test(pin)){error.textContent="Digite exatamente 4 números.";return;}
+   if(confirm.value!==pin){error.textContent="Os PINs não conferem.";return;}
+   const saltBytes=crypto.getRandomValues(new Uint8Array(16));
+   const record=await encryptData(pin,readForm(),saltBytes);
+   localStorage.setItem(DB_KEY,JSON.stringify(record));
+   window.__mapaPinKey=pin;
+   hide();
+ }
+ async function unlock(){
+   const pin=input.value,record=JSON.parse(localStorage.getItem(DB_KEY)||"null");
+   if(!/^\d{4}$/.test(pin)){error.textContent="Digite seu PIN de 4 números.";return;}
+   try{
+     const data=await decryptData(pin,record);
+     window.__mapaPinKey=pin;writeForm(data);hide();
+   }catch(e){error.textContent="PIN incorreto. Tente novamente.";input.value="";}
+ }
+ function init(){
+   if(!window.crypto?.subtle){title.textContent="Navegador não compatível";desc.textContent="Abra o aplicativo em um endereço HTTPS atualizado para ativar a proteção por PIN.";action.disabled=true;return;}
+   const record=localStorage.getItem(DB_KEY);
+   if(record){
+     mode="unlock";title.textContent="Bem-vindo de volta";desc.textContent="Digite seu PIN de 4 dígitos para abrir suas informações.";confirm.style.display="none";action.textContent="Desbloquear";reset.style.display="block";
+   }else{
+     mode="setup";title.textContent="Proteja seu Mapa da Minha Vida";desc.textContent="Crie um PIN pessoal de 4 dígitos. Seus dados serão guardados somente neste aparelho, em formato criptografado.";confirm.style.display="block";action.textContent="Criar meu PIN";
+   }
+   show();input.focus();
+ }
+ action.addEventListener("click",async()=>{
+   error.textContent="";action.disabled=true;
+   try{if(mode==="setup")await setup();else await unlock();}
+   catch(e){error.textContent="Não foi possível proteger os dados. Verifique se está usando HTTPS."; }
+   finally{action.disabled=false;}
+ });
+ [input,confirm].forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")action.click();}));
+ reset.addEventListener("click",()=>{
+   if(window.confirm("Isso apagará definitivamente os dados criptografados deste aparelho. Deseja continuar?")){
+     localStorage.removeItem(DB_KEY);window.__mapaPinKey=null;location.reload();
+   }
+ });
+ init();
+})();
+</script>
+</body></html>

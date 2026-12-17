@@ -1,0 +1,30 @@
+MAPA DA MINHA VIDA — PACOTE PWA UNIVERSAL
+
+Este pacote transforma o Mapa da Minha Vida em um aplicativo web instalável (PWA),
+com aparência de app, ícone na tela inicial e funcionamento offline após a primeira abertura.
+
+IMPORTANTE:
+- Para instalar, os arquivos precisam estar publicados em um endereço HTTPS.
+- Android: abrir o endereço no Chrome e escolher "Instalar app" ou "Adicionar à tela inicial".
+- iPhone/iPad: abrir no Safari, tocar em Compartilhar e escolher "Adicionar à Tela de Início".
+- O pacote não é ainda um aplicativo nativo compilado (.APK/.AAB ou .IPA) nem foi enviado às lojas.
+- Os dados preenchidos ficam no aparelho enquanto a página está aberta; exporte e guarde os PDFs em local seguro.
+- Não armazene senhas bancárias, PINs ou códigos de autenticação no aplicativo.
+
+Para publicar:
+1. Hospede todo o conteúdo desta pasta em um serviço de hospedagem HTTPS.
+2. Abra o endereço no celular e instale seguindo as instruções acima.
+
+PROTEÇÃO POR PIN:
+- Na primeira abertura, o usuário cria seu próprio PIN de 4 dígitos.
+- Os campos do formulário são criptografados localmente com AES-GCM; a chave é derivada do PIN com PBKDF2.
+- O conteúdo não é enviado para nuvem ou servidor pelo app.
+- Se esquecer o PIN, os dados criptografados não poderão ser recuperados. Use um PIN diferente do bancário.
+- O PIN de 4 dígitos é uma proteção prática, não substitui a segurança integral do aparelho.
+
+CAMPOS DE ACESSO A SITES:
+O app permite registrar links e logins/usuários de ANABB, AFABB, PREVI, Google, Instagram, Facebook e bancos. Para segurança, registre apenas onde as senhas estão guardadas; não escreva senhas, PINs bancários ou padrões de desbloqueio no formulário. O campo do celular indica onde a família encontra a instrução guardada separadamente.
+
+DICA DE DESBLOQUEIO DO CELULAR:
+- O formulário inclui a dica “Um F maiúsculo sem o traço do meio”.
+- O desenho completo e a sequência do padrão não são registrados no aplicativo.
